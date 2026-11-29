@@ -14,7 +14,6 @@
 MYDIR=$(pwd)
 DATE=`date +%Y%m%d`
 ARCH=`uname -p`
-YUM=$(which dnf || which yum || which zypper)
 THISOS=$(lsb_release -is)
 OS_NAME=$(grep ^NAME /etc/os-release | awk -F\" '{ print $2 }')
 
