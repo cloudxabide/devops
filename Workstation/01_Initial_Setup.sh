@@ -67,22 +67,28 @@ esac
 # Update GRUB prior to update so that grub tweaks get applied by any updates that modify grub
 cp /etc/default/grub /etc/default/grub.orig
 sed -i -e 's/#GRUB_SAVEDEFAULT/GRUB_SAVEDEFAULT/g' /etc/default/grub
-sed -i -e 's/GRUB_DISABLE_OS_PROBER="true"/GRUB_DISABLE_OS_PROBER="false"/' /etc/default/grub
 sed -i -e 's/# GRUB_SAVEDEFAULT="true"/GRUB_SAVEDEFAULT="true"/g' /etc/default/grub
 
-case "$ID" in
-  suse | opensuse* | sles | sled)
-    echo "This is SUSE"
-    # TODO: SLES 16 needs PackageHub enabled
-    case $VERSION in
-      16.0)
-        SUSEConnect -p PackageHub/16.0/x86_64
-      ;;
-    esac
-    zypper refresh
-    zypper --non-interactive install --auto-agree-with-licenses os-prober  
-  ;;
-esac
+# OS_PROBER (only useful on physical hosts, which may dual-boot)
+if systemd-detect-virt -q; then
+  echo "Virtual host detected ($(systemd-detect-virt)) - skipping OS_PROBER setup"
+else
+  echo "Physical host detected - enabling OS_PROBER"
+  sed -i -e 's/GRUB_DISABLE_OS_PROBER="true"/GRUB_DISABLE_OS_PROBER="false"/' /etc/default/grub
+  case "$ID" in
+    suse | opensuse* | sles | sled)
+      echo "This is SUSE"
+      # TODO: SLES 16 needs PackageHub enabled
+      case $VERSION in
+        16.0)
+          SUSEConnect -p PackageHub/16.0/x86_64
+        ;;
+      esac
+      zypper refresh
+      zypper --non-interactive install --auto-agree-with-licenses os-prober
+    ;;
+  esac
+fi
 
 # Update Host
 case "$ID" in

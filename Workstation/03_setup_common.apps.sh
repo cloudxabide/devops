@@ -84,8 +84,12 @@ else
 fi
 
 ## Universal Items Install
-# Update Bootloader Screen
-wget -O - https://github.com/shvchk/fallout-grub-theme/raw/master/install.sh | bash
+# Update Bootloader Screen (physical hosts only)
+if systemd-detect-virt -q; then
+    echo "Virtual host detected ($(systemd-detect-virt)) - skipping bootloader theme"
+else
+    wget -O - https://github.com/shvchk/fallout-grub-theme/raw/master/install.sh | bash
+fi
 # wget -O - https://github.com/johdasgran/mr-robot-theme/raw/main/install.sh | bash
 
 # Install the AWS CLI (TODO: make this OS-independent)
